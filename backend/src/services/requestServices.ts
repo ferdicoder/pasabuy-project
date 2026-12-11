@@ -8,11 +8,12 @@ async function createReqList(requestData: ReqList) {
       title, 
       description, 
       estimated_price, 
+      weight_kg,
       origin,
       delivery_location,
       image_url
     ) 
-    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
     RETURNING *
   `
   const val = [
@@ -20,6 +21,7 @@ async function createReqList(requestData: ReqList) {
     requestData.title,
     requestData.description,
     requestData.estimated_price,
+    requestData.weight_kg,
     requestData.origin,
     requestData.delivery_location,
     requestData.imageUrl,
@@ -55,6 +57,7 @@ async function readReqList(){
       r.title, 
       r.description, 
       r.estimated_price::float AS "estimated_price", 
+      r.weight_kg,
       r.origin,
       r.delivery_location, 
       r.image_url AS "imageUrl",
@@ -82,7 +85,8 @@ async function updateReqList(reqId: string, requestData: UpdateReqList) {
       estimated_price = COALESCE($4, estimated_price),
       origin = COALESCE($5, origin),
       delivery_location = COALESCE($6, delivery_location),
-      image_url = COALESCE($7, image_url)
+      image_url = COALESCE($7, image_url),
+      weight_kg = COALESCE($8, weight_kg)
     WHERE request_id = $1
     RETURNING *
   `;
@@ -94,6 +98,7 @@ async function updateReqList(reqId: string, requestData: UpdateReqList) {
     requestData.origin,
     requestData.delivery_location,
     requestData.imageUrl,
+    requestData.weight_kg,
   ];
 
   const updatedReq = await sql(query, val);
@@ -126,6 +131,7 @@ async function queryMyRequest(userId: string){
       r.title,
       r.description,
       r.estimated_price::float AS "estimated_price",
+      r.weight_kg,
       r.origin,
       r.delivery_location,
       r.image_url AS "imageUrl",
