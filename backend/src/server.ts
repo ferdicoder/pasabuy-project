@@ -10,6 +10,8 @@ import { auth } from './config/auth.js';
 import userRouter from './routers/userRouter.js';
 import reqListRouter from './routers/reqListRouter.js';
 import tripRouter from './routers/tripRouter.js';
+import matchRouter from './routers/matchRouter.js';
+import transactionRouter from './routers/transactionRouter.js';
 
 const app: Application = express();
 const PORT = process.env.PORT || 5000;
@@ -45,6 +47,8 @@ async function startServer() {
     app.use('/api/v1/users', userRouter);
     app.use('/api/v1/request', reqListRouter);
     app.use('/api/v1/trips', tripRouter);
+    app.use('/api/v1/matches', matchRouter);
+    app.use('/api/v1/transactions', transactionRouter);
 
     app.listen(PORT, () => {
       console.log(`Server Running on PORT: ${PORT}`);

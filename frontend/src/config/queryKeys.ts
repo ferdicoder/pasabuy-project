@@ -3,5 +3,8 @@ export const queryKeys = {
   trips: ["trips"],
   session: ["session"],
   myRequests:["myRequests"],
-  myTrips: ["myTrips"]
+  myTrips: ["myTrips"],
+  matches: ["matches"],
+  transactions: ["transactions"],
+  transactionEvents: ["transactionEvents"],
 } as const;

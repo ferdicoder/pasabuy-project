@@ -91,6 +91,7 @@ export default function ActivityView({
         initialValues={editingRequest ? {
           title: editingRequest.title,
           estimated_price: Number(editingRequest.estimated_price),
+          weight_kg: Number(editingRequest.weight_kg),
           origin: editingRequest.origin ?? "",
           delivery_location: editingRequest.delivery_location ?? "",
           description: editingRequest.description ?? "",

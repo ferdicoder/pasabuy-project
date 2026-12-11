@@ -5,6 +5,7 @@ const ReqListSchema = z.object({
   title: z.string(),
   description: z.string().optional(),
   estimated_price: z.number().nonnegative(),
+  weight_kg: z.number().positive(),
   origin: z.string(),
   delivery_location: z.string(),
   imageUrl: z.string().min(1)

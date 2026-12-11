@@ -30,5 +30,17 @@ export const API = {
   users:{
     me: apiUrl('/api/v1/users/me'),
     update: apiUrl('/api/v1/users/update')
+  },
+  matches: {
+    propose: apiUrl('/api/v1/matches/propose'),
+    respond: apiUrl('/api/v1/matches/respond'),
+    myMatches: apiUrl('/api/v1/matches/myMatches'),
+  },
+  transactions: {
+    create: apiUrl('/api/v1/transactions/create'),
+    myTransactions: apiUrl('/api/v1/transactions/myTransactions'),
+    status: apiUrl('/api/v1/transactions/status'),
+    events: (transactionId: string) =>
+      apiUrl(`/api/v1/transactions/events/${encodeURIComponent(transactionId)}`),
   }
 } as const;

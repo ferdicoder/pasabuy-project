@@ -14,6 +14,7 @@ interface RequestFormProp {
 const initialState: CreateRequestPayload = {
   title: "",
   estimated_price: 0,
+  weight_kg: 0,
   origin: "",
   delivery_location: "",
   description: "",
@@ -33,7 +34,7 @@ export default function RequestForm({ isOpen, onClose, onSubmit, initialValues, 
   }
 
   const handleSubmit = async () => {
-    if (!form.title.trim() || !form.delivery_location.trim() || !form.imageUrl) return;
+    if (!form.title.trim() || !form.delivery_location.trim() || !form.imageUrl || form.weight_kg <= 0) return;
     setSubmitting(true);
     setError("");
 
@@ -126,6 +127,24 @@ export default function RequestForm({ isOpen, onClose, onSubmit, initialValues, 
             />
           </div>
 
+          {/* Weight */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-black/80">
+              Weight (kg)
+            </label>
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              value={form.weight_kg || ""}
+              onChange={(e) => handleChange("weight_kg", Number(e.target.value))}
+              placeholder="0"
+              className="w-full bg-white border border-black/12 focus:border-[#ff6500] rounded-lg px-3 py-2.5 text-sm text-black placeholder:text-black/30 outline-none transition-colors
+              [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
+              "
+            />
+          </div>
+
           {/* Description */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-black/80">
@@ -176,7 +195,7 @@ export default function RequestForm({ isOpen, onClose, onSubmit, initialValues, 
           </button>
           <button
             onClick={handleSubmit}
-            disabled={submitting || !form.title.trim() || !form.delivery_location.trim() || !form.imageUrl}
+            disabled={submitting || !form.title.trim() || !form.delivery_location.trim() || !form.imageUrl || form.weight_kg <= 0}
             className="flex-1 py-2.5 rounded-full text-sm font-semibold bg-[#ff6500] text-[#191a17] hover:bg-[#ff7a21] active:scale-98 disabled:opacity-70 disabled:cursor-not-allowed transition-all cursor-pointer"
           >
             {submitting ? (mode === 'edit' ? "Saving..." : "Posting...") : (mode === 'edit' ? "Save Changes" : "Post Request")}
