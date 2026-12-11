@@ -22,7 +22,7 @@ only explains intent.
 | `matches` | Proposed/accepted pairing of one request ↔ one trip; unique `(request_id, trip_id)` and only one accepted match per request |
 | `messages` | Chat inside a match (`body` XOR `image_url`, `read_at` for unread) |
 
-## Money (DB-trigger-driven — no routes/services exist yet)
+## Money (status transitions enforced in `src` + DB triggers)
 
 | Table | Purpose |
 |---|---|
@@ -37,6 +37,12 @@ only explains intent.
 | `match_outbox_dead` | Dead-letter rows when `process_match_outbox()` fails (stores the `error`) |
 | `match_candidates` | Scored request↔trip pairs + notify/dismiss/consume timestamps — what the buyer/traveler feeds show |
 | `match_score_config` | Versioned scoring weights (`w_fit`/`w_timing`/`w_age`/`w_locality` sum to 1, halflife, `max_match_km`) |
+
+## Views
+
+| View | Purpose |
+|---|---|
+| `v_match_pairs` | The matching algorithm: scores every active request × open trip pair (fit/timing/age/locality weighted by `match_score_config`, route within `max_match_km` via `place_proximity`). Captured manually in `views/v_match_pairs.sql` — pull-schema never dumps views. |
 
 ## PSGC geography
 
