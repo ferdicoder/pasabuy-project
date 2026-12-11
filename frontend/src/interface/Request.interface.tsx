@@ -3,6 +3,7 @@ interface RequestResponse{
   title: string;
   estimated_price: number;
   weight_kg: number;
+  buyer_id: string;
   origin?: string;
   description?: string;
   createdAt: Date;

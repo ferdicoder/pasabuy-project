@@ -8,6 +8,10 @@ import {
 } from "../hooks/useAPI";
 import type { User } from "../interface/User.interface";
 import type {
+  MatchProposalResponse,
+  RespondMatchPayload,
+} from "../interface/Match.interface";
+import type {
   CreateTransactionPayload,
   MyMatch,
   Transaction,
@@ -50,6 +54,14 @@ export default function TransactionsPage() {
     queryKeys.matches,
     queryKeys.transactionEvents,
   ]);
+  const { mutateAsync: respondToMatch, isPending: isResponding } = usePatch<
+    RespondMatchPayload,
+    MatchProposalResponse
+  >(API.matches.respond, [
+    queryKeys.matches,
+    queryKeys.requests,
+    queryKeys.myRequests,
+  ]);
 
   const refetch = () => {
     void refetchTransactions();
@@ -70,6 +82,7 @@ export default function TransactionsPage() {
       isPending={isUserPending || areTransactionsPending || areMatchesPending}
       isCreating={isCreating}
       isUpdating={isUpdating}
+      isResponding={isResponding}
       errorMessage={errorMessage}
       onRetry={refetch}
       onCreate={async (payload) => {
@@ -80,6 +93,9 @@ export default function TransactionsPage() {
         payload: UpdateTransactionStatusPayload,
       ) => {
         await updateStatus({ id: transactionId, payload });
+      }}
+      onRespondMatch={async (matchId, payload) => {
+        await respondToMatch({ id: matchId, payload });
       }}
     />
   );

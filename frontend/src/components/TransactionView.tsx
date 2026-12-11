@@ -16,6 +16,7 @@ import {
 import { API } from "../config/api";
 import { queryKeys } from "../config/queryKeys";
 import { useFetch } from "../hooks/useAPI";
+import type { RespondMatchPayload } from "../interface/Match.interface";
 import type {
   CreateTransactionPayload,
   MyMatch,
@@ -34,12 +35,17 @@ interface TransactionViewProps {
   isPending: boolean;
   isCreating: boolean;
   isUpdating: boolean;
+  isResponding: boolean;
   errorMessage?: string;
   onRetry: () => void;
   onCreate: (payload: CreateTransactionPayload) => Promise<void>;
   onUpdateStatus: (
     transactionId: string,
     payload: UpdateTransactionStatusPayload,
+  ) => Promise<void>;
+  onRespondMatch: (
+    matchId: string,
+    payload: RespondMatchPayload,
   ) => Promise<void>;
 }
 
@@ -382,7 +388,9 @@ function CreateTransactionDialog({
   onSubmit: (payload: CreateTransactionPayload) => Promise<void>;
 }) {
   const [itemPrice, setItemPrice] = useState("");
-  const [serviceFee, setServiceFee] = useState("");
+  const [serviceFee, setServiceFee] = useState(
+    () => match.proposedFee?.toString() ?? "",
+  );
   const [deliveryFee, setDeliveryFee] = useState("0");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -693,10 +701,12 @@ export default function TransactionView({
   isPending,
   isCreating,
   isUpdating,
+  isResponding,
   errorMessage,
   onRetry,
   onCreate,
   onUpdateStatus,
+  onRespondMatch,
 }: TransactionViewProps) {
   const [selectedMatch, setSelectedMatch] = useState<MyMatch | null>(null);
   const [selectedAction, setSelectedAction] = useState<{
@@ -704,10 +714,26 @@ export default function TransactionView({
     status: UpdateTransactionStatusPayload["status"];
     label: string;
   } | null>(null);
+  const [matchActionError, setMatchActionError] = useState("");
 
+  const pendingMatches = matches.filter((match) => match.status === "proposed");
   const startableMatches = matches.filter(
     (match) => match.status === "accepted" && !match.transaction_id,
   );
+
+  const handleMatchResponse = async (
+    matchId: string,
+    payload: RespondMatchPayload,
+  ) => {
+    setMatchActionError("");
+    try {
+      await onRespondMatch(matchId, payload);
+    } catch (error) {
+      setMatchActionError(
+        error instanceof Error ? error.message : "Unable to update the match proposal.",
+      );
+    }
+  };
 
   return (
     <>
@@ -746,6 +772,124 @@ export default function TransactionView({
               </button>
             </div>
           )}
+
+          <section aria-labelledby="match-proposals-heading" className="mt-8">
+            <div className="mb-4">
+              <h2 id="match-proposals-heading" className="text-xl font-semibold">
+                Match proposals
+              </h2>
+              <p className="mt-1 text-sm text-black/55">
+                Accept a proposal before setting up its transaction.
+              </p>
+            </div>
+
+            {matchActionError && (
+              <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                {matchActionError}
+              </p>
+            )}
+
+            {isPending ? (
+              <LoadingSpinner label="Loading match proposals..." className="py-8" />
+            ) : pendingMatches.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-black/15 bg-white/60 px-5 py-5 text-sm text-black/55">
+                No open proposals. Proposals you send or receive will appear here.
+              </div>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {pendingMatches.map((match) => {
+                  const isOutgoing = match.proposed_by === currentUserId;
+                  const otherUsername =
+                    match.buyer_id === currentUserId
+                      ? match.travelerUsername
+                      : match.buyerUsername;
+                  return (
+                    <article
+                      key={match.match_id}
+                      className="flex flex-col justify-between gap-5 rounded-2xl border border-black/8 bg-white p-5 shadow-sm sm:p-6"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-xs font-medium text-black/45">
+                              {isOutgoing ? `Your proposal to ${otherUsername}` : `From ${otherUsername}`}
+                            </p>
+                            <h3 className="mt-1 text-lg font-semibold">{match.title}</h3>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-[#fff0e7] px-3 py-1 text-xs font-semibold text-[#a84300]">
+                            Awaiting response
+                          </span>
+                        </div>
+                        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-black/60">
+                          <span className="inline-flex items-center gap-2">
+                            <Package size={15} className="text-[#ff6500]" aria-hidden="true" />
+                            {match.weightKg} kg
+                          </span>
+                          <span className="inline-flex items-center gap-2">
+                            <CalendarDays size={15} className="text-[#ff6500]" aria-hidden="true" />
+                            Departs {formatDate(match.departDate)}
+                          </span>
+                          {match.destination && (
+                            <span className="inline-flex items-center gap-2">
+                              <Truck size={15} className="text-[#ff6500]" aria-hidden="true" />
+                              To {match.destination}
+                            </span>
+                          )}
+                          {match.proposedFee !== null && (
+                            <span>
+                              Proposed service fee: {formatMoney(match.proposedFee, "PHP")}
+                            </span>
+                          )}
+                        </div>
+                        {match.note && (
+                          <p className="mt-3 rounded-lg bg-[#fbfaf7] px-3 py-2 text-sm leading-6 text-black/65">
+                            {match.note}
+                          </p>
+                        )}
+                      </div>
+
+                      {isOutgoing ? (
+                        <button
+                          type="button"
+                          disabled={isResponding}
+                          onClick={() =>
+                            void handleMatchResponse(match.match_id, { action: "withdrawn" })
+                          }
+                          className="min-h-11 rounded-full border border-black/15 px-5 text-sm font-medium transition-colors hover:bg-black/5 disabled:opacity-50"
+                        >
+                          {isResponding ? "Updating…" : "Withdraw proposal"}
+                        </button>
+                      ) : (
+                        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                          <button
+                            type="button"
+                            disabled={isResponding}
+                            onClick={() =>
+                              void handleMatchResponse(match.match_id, { action: "rejected" })
+                            }
+                            className="min-h-11 rounded-full border border-black/15 px-5 text-sm font-medium transition-colors hover:bg-black/5 disabled:opacity-50"
+                          >
+                            Decline
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isResponding || !currentUserId}
+                            onClick={() =>
+                              void handleMatchResponse(match.match_id, { action: "accepted" })
+                            }
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#ff6500] px-5 text-sm font-semibold text-[#191a17] transition-colors hover:bg-[#ff7a21] disabled:cursor-not-allowed disabled:opacity-55"
+                          >
+                            Accept proposal
+                            <Check size={16} aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
 
           <section aria-labelledby="ready-matches-heading" className="mt-8">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">

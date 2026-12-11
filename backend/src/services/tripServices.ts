@@ -128,6 +128,7 @@ async function queryMyTrips(userId: string){
       t.depart_date, 
       t.arrival_date, 
       t.capacity_kg,
+      t.reserved_kg::float AS reserved_kg,
       t.status,
       t.image_url,
       u.name as "username"

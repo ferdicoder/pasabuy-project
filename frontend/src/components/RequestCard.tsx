@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { Clock, MapPin, PencilLine, ShoppingBag, X } from "lucide-react";
 import Avatar from "./Avatar";
 import type { RequestResponse } from "../interface/Request.interface";
 import formatDate from "../utils/formatDate";
+import RequestDetailsModal from "./RequestDetailsModal";
 
 interface RequestCardProp extends RequestResponse{
-  onTakeRequest?: () => unknown;
   homeStyle?: string;
   showDeleteIcon?: boolean;
   onDelete?: () => void;
@@ -14,7 +15,6 @@ interface RequestCardProp extends RequestResponse{
 
 export default function RequestCard({
   homeStyle,
-  onTakeRequest,
   showDeleteIcon,
   onDelete,
   actionLabel,
@@ -22,7 +22,10 @@ export default function RequestCard({
   ...cardData
 }: RequestCardProp) {
   const isTaken = cardData.status === 'taken'; 
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+
   return (
+    <>
     <div className={`relative flex flex-col overflow-hidden rounded-xl border border-black/8 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md m-0 w-full ${homeStyle}`}>
       {showDeleteIcon && (
         <button
@@ -89,8 +92,9 @@ export default function RequestCard({
 
         {/* Button */}
         <button
+          type="button"
           disabled={isTaken}
-          onClick={actionLabel === 'Edit' ? onEdit : onTakeRequest}
+          onClick={actionLabel === 'Edit' ? onEdit : () => setIsDetailsOpen(true)}
           className={`mt-auto w-full flex items-center justify-center gap-1.5 bg-[#ff6500] hover:bg-[#ff7a21] cursor-pointer active:scale-98 text-[#191a17] text-[1rem] font-semibold py-2.5 rounded-lg transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-75`}
         >
           {actionLabel === 'Edit' ? (
@@ -103,5 +107,12 @@ export default function RequestCard({
 
       </div>
     </div>
+    {isDetailsOpen && (
+      <RequestDetailsModal
+        request={cardData}
+        onClose={() => setIsDetailsOpen(false)}
+      />
+    )}
+    </>
   );
 }

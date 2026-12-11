@@ -10,6 +10,11 @@ export type TransactionStatus =
 export interface MyMatch {
   match_id: string;
   status: string;
+  request_id: string;
+  trip_id: string;
+  proposed_by: string;
+  proposedFee: number | null;
+  note: string | null;
   transaction_id: string | null;
   transactionStatus: TransactionStatus | null;
   title: string;

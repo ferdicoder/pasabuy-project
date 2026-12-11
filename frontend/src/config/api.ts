@@ -32,6 +32,8 @@ export const API = {
     update: apiUrl('/api/v1/users/update')
   },
   matches: {
+    propose: apiUrl('/api/v1/matches/propose'),
+    respond: apiUrl('/api/v1/matches/respond'),
     myMatches: apiUrl('/api/v1/matches/myMatches'),
   },
   transactions: {
