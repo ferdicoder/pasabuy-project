@@ -8,6 +8,7 @@ import RegisterPage from '../pages/RegisterPage';
 import ProfilePage from '../pages/ProfilePage';
 import ProtectedRoutes from '../Layouts/ProtectedRoutes';
 import LandingPage from '../pages/LandingPage';
+import TransactionsPage from '../pages/TransactionsPage';
 
 export default function AppRoutes(){
   return(
@@ -21,6 +22,7 @@ export default function AppRoutes(){
         <Route path='/activities' element={ <ActivityPage /> } />
         <Route path="/requests" element={ <RequestPage/> } />
         <Route path="/trips" element={ <TripPage /> } /> 
+        <Route path="/transactions" element={ <TransactionsPage /> } />
         <Route path="/profile" element={ <ProfilePage /> } />
       </Route>
 
